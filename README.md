@@ -51,6 +51,18 @@ Each todo has this JSON shape:
    it if you change the API's port or local client origins.
 7. Add automated tests for the main endpoint behaviors, filtering, and error
    cases.
+8. Add pagination to the collection endpoint, `GET /todos`:
+   - Support JSONPlaceholder-style `_page` and `_limit` query parameters.
+   - If either parameter is supplied, default the omitted parameter to page `1`
+     and limit `10`. If neither is supplied, preserve the current behavior and
+     return the full matching collection.
+   - Keep the response as a JSON array of todos and include an
+     `X-Total-Count` header with the number of matching todos before pagination.
+   - Apply pagination after filtering by `userId`. A page beyond the available
+     results returns an empty array.
+   - Reject non-positive or non-integer pagination values with `400 Bad
+     Request`.
+   - Do not paginate `GET /todos/{id}`, which returns a single todo.
 
 ## Project starter
 
@@ -83,11 +95,13 @@ On Windows, run `mvnw.cmd spring-boot:run`.
 - `GET /todos` returns a JSON array of todos with the documented fields.
 - Filtering by `userId` returns only matching todos.
 - Create, read, update, and delete operations work against the in-memory store.
+- `GET /todos` supports pagination, reports the unpaginated total, and combines
+  pagination with `userId` filtering.
 - Invalid requests and unknown IDs produce appropriate HTTP responses.
 - The application and tests run using the commands above.
 
 ## Optional extensions
 
 - Support filtering by `completed`.
-- Add pagination or sorting.
+- Add sorting.
 - Add API documentation.
