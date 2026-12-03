@@ -27,9 +27,9 @@ Each todo has this JSON shape:
 ## Requirements
 
 1. Use the provided Spring Boot application and project structure.
-2. Keep todos in an in-memory store. Seed it with a small set of useful sample
-   todos so `GET /todos` returns data immediately. Changes need only last for
-   the lifetime of the running process.
+2. Keep todos in an in-memory store. Seed it with at least three useful sample
+   todos: at least two for `userId` 1 and one for `userId` 2. Changes need only
+   last for the lifetime of the running process.
 3. Implement these endpoints:
 
    | Method | Path | Behavior |
@@ -43,21 +43,25 @@ Each todo has this JSON shape:
    | `DELETE` | `/todos/{id}` | Delete an existing todo. |
 
 4. Accept and return JSON with the resource shape above. Generate unique IDs;
-   clients should not need to choose an ID when creating a todo.
+   clients should not need to choose an ID when creating a todo. Create and
+   replace requests require a positive `userId`, a non-blank `title`, and a
+   `completed` boolean; validate any supplied fields in patch requests.
 5. Use these status codes: `200` for successful reads and updates, `201` for
    creation, `204` for deletion, `400` for invalid input, and `404` when a todo
    does not exist. Keep error responses consistent and understandable.
 6. Preserve the local-development CORS configuration in the starter, or update
    it if you change the API's port or local client origins.
-7. Add automated tests for the main endpoint behaviors, filtering, and error
-   cases.
+7. Use the supplied acceptance tests to verify the API. Add further tests if
+   needed, and do not remove or disable the acceptance tests. The task is
+   complete only when `./mvnw test` passes.
 8. Add pagination to the collection endpoint, `GET /todos`:
    - Support JSONPlaceholder-style `_page` and `_limit` query parameters.
    - If either parameter is supplied, default the omitted parameter to page `1`
      and limit `10`. If neither is supplied, preserve the current behavior and
      return the full matching collection.
-   - Keep the response as a JSON array of todos and include an
-     `X-Total-Count` header with the number of matching todos before pagination.
+   - Order todos by ascending `id`. Keep the response as a JSON array and
+     include an `X-Total-Count` header with the number of matching todos before
+     pagination, including when pagination parameters are omitted.
    - Apply pagination after filtering by `userId`. A page beyond the available
      results returns an empty array.
    - Reject non-positive or non-integer pagination values with `400 Bad
@@ -70,7 +74,8 @@ The starter includes the Spring Boot application, Maven Wrapper, todo model and
 request types, and controller routes. The service methods intentionally return
 `501 Not Implemented`; replace these stubs with an in-memory implementation.
 The application can start before the exercise is complete, and the API routes
-are available at `http://localhost:8080`.
+are available at `http://localhost:8080`. The acceptance tests are expected to
+fail until the required behavior is implemented.
 
 ### Prerequisites
 
@@ -90,9 +95,16 @@ On Windows, run `mvnw.cmd spring-boot:run`.
 ./mvnw test
 ```
 
+The acceptance suite in `TodoApiAcceptanceTests` checks seeded data, response
+shape and ordering, filtering without mutating the collection, item lookup,
+CRUD and generated IDs, missing IDs, invalid input, local CORS, pagination
+defaults and boundaries, and pagination combined with filtering. Keep the tests
+enabled and make the full suite pass before considering the task complete.
+
 ## Acceptance checklist
 
-- `GET /todos` returns a JSON array of todos with the documented fields.
+- `GET /todos` returns an ID-ordered JSON array of todos with the documented
+  fields.
 - Filtering by `userId` returns only matching todos.
 - Create, read, update, and delete operations work against the in-memory store.
 - `GET /todos` supports pagination, reports the unpaginated total, and combines
